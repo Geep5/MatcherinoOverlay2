@@ -5,10 +5,16 @@ import { Button } from "@/components/ui/button";
 
 // Mock data simulation
 const MOCK_DONATIONS = [
-  { user: "TetrisGod99", amount: 50 },
-  { user: "BlockDropper", amount: 20 },
-  { user: "LineClearer", amount: 100 },
-  { user: "T-SpinMaster", amount: 5 },
+  { user: "TetrisGod99", amount: 5 },
+  { user: "BlockDropper", amount: 15 },
+  { user: "LineClearer", amount: 30 },
+  { user: "T-SpinMaster", amount: 75 },
+  { user: "ComboKing", amount: 150 },
+  { user: "PerfectClear", amount: 300 },
+  { user: "GrandMaster", amount: 750 },
+  { user: "WorldChamp", amount: 2500 },
+  { user: "UltraWhale", amount: 7500 },
+  { user: "LegendaryOne", amount: 25000 },
 ];
 
 export default function Home() {
@@ -20,10 +26,9 @@ export default function Home() {
   
   const simulateDonation = () => {
     const randomDonation = MOCK_DONATIONS[Math.floor(Math.random() * MOCK_DONATIONS.length)];
-    const newAmount = Math.floor(Math.random() * 50) + 10;
     
     donationIdRef.current++;
-    setDonationQueue(prev => [...prev, { ...randomDonation, amount: newAmount, id: donationIdRef.current }]);
+    setDonationQueue(prev => [...prev, { ...randomDonation, id: donationIdRef.current }]);
   };
 
   // Queue Processing Loop

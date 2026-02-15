@@ -2,6 +2,7 @@ import SlotCounter from "@/components/ui/slot-counter";
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import helmetImage from "@assets/mhelmet_1771051346816.png";
+import { getDonationTier } from "@/lib/donation-colors";
 
 interface DonationInfo {
   id: number;
@@ -36,6 +37,12 @@ export default function MatcherOverlay({
   const snakeAnimRef = useRef<Animation | null>(null);
   const [labelOffset, setLabelOffset] = useState({ x: 105, y: 41.5 });
   const [snakeIdle, setSnakeIdle] = useState(true);
+
+  // Derive color tier from current donation amount
+  const donationTier = useMemo(
+    () => getDonationTier(currentDonation?.amount ?? lastDonationAmount ?? 0),
+    [currentDonation?.amount, lastDonationAmount]
+  );
 
   const alertH = 52;
   const alertW = 300;
@@ -247,7 +254,7 @@ export default function MatcherOverlay({
 
   // Shockwave — quick right-to-left burst
   const fireWave = useCallback(
-    (intensity: number) => {
+    (intensity: number, color: string) => {
       const grid = gridRef.current;
       if (!grid) return;
       const barDots = grid.querySelectorAll<HTMLDivElement>(".dot-particle");
@@ -268,7 +275,7 @@ export default function MatcherOverlay({
           el.animate(
             [
               { transform: "translate(0px, 0px) scale(1)", backgroundColor: "rgba(255, 255, 255, 0.1)", offset: 0 },
-              { transform: `translate(${kickX}px, 0px) scale(${peakScale})`, backgroundColor: `rgba(239, 58, 66, ${peakOpacity})`, offset: 0.5 },
+              { transform: `translate(${kickX}px, 0px) scale(${peakScale})`, backgroundColor: color, offset: 0.5 },
               { transform: "translate(0px, 0px) scale(1)", backgroundColor: "rgba(255, 255, 255, 0.1)", offset: 1 },
             ],
             { duration: sweepMs, delay, easing: "ease-in-out", fill: "forwards" }
@@ -288,7 +295,7 @@ export default function MatcherOverlay({
   // Fire wave on prize pool change (donation received)
   useEffect(() => {
     if (prizePool !== initialPrizeRef.current) {
-      fireWave(lastDonationAmount ?? 20);
+      fireWave(lastDonationAmount ?? 20, donationTier.rgbaParticle);
       initialPrizeRef.current = prizePool;
     }
   }, [prizePool, lastDonationAmount, fireWave]);
@@ -312,7 +319,7 @@ export default function MatcherOverlay({
                   <h3 className="font-display font-bold text-lg text-white leading-none truncate">
                     {currentDonation.user}
                   </h3>
-                  <span className="text-2xl font-number font-bold text-primary drop-shadow-[0_0_8px_rgba(244,63,94,0.8)] shrink-0">
+                  <span className="text-2xl font-number font-bold shrink-0" style={{ color: donationTier.hex, filter: `drop-shadow(0 0 8px ${donationTier.rgba})` }}>
                     +${currentDonation.amount}
                   </span>
                 </div>
@@ -355,7 +362,7 @@ export default function MatcherOverlay({
               ref={snakeRef}
               d={loopPath}
               fill="none"
-              stroke="#ef3a42"
+              stroke={donationTier.hex}
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"

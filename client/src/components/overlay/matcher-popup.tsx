@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { getDonationTier } from "@/lib/donation-colors";
 
 interface MatcherPopupProps {
   user: string;
@@ -7,6 +8,7 @@ interface MatcherPopupProps {
 }
 
 export default function MatcherPopup({ user, amount, displayDuration = 2.5 }: MatcherPopupProps) {
+  const tier = getDonationTier(amount);
   return (
     <motion.div
       initial={{ x: 100, opacity: 0, scale: 0.9 }}
@@ -16,7 +18,7 @@ export default function MatcherPopup({ user, amount, displayDuration = 2.5 }: Ma
       className="relative w-[300px]"
     >
       {/* Background with Gradient Border */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary via-purple-500 to-primary rounded-lg blur-[2px] opacity-75"></div>
+      <div className="absolute inset-0 rounded-lg blur-[2px] opacity-75" style={{ background: `linear-gradient(to right, ${tier.hex}, #a855f7, ${tier.hex})` }}></div>
       
       <div className="relative bg-black/95 text-white border border-white/10 rounded-lg px-4 py-3 shadow-2xl overflow-hidden">
         
@@ -25,7 +27,7 @@ export default function MatcherPopup({ user, amount, displayDuration = 2.5 }: Ma
           <h3 className="font-display font-bold text-lg text-white leading-none truncate">
             {user}
           </h3>
-          <span className="text-2xl font-number font-bold text-primary drop-shadow-[0_0_8px_rgba(244,63,94,0.8)] shrink-0">
+          <span className="text-2xl font-number font-bold shrink-0" style={{ color: tier.hex, filter: `drop-shadow(0 0 8px ${tier.rgba})` }}>
             +${amount}
           </span>
         </div>
@@ -37,8 +39,8 @@ export default function MatcherPopup({ user, amount, displayDuration = 2.5 }: Ma
             initial={{ scaleX: 1 }}
             animate={{ scaleX: 0 }}
             transition={{ duration: displayDuration, ease: "linear" }}
-            style={{ transformOrigin: "right" }}
-            className="w-full h-full bg-primary"
+            style={{ transformOrigin: "right", backgroundColor: tier.hex }}
+            className="w-full h-full"
           />
         </div>
 
